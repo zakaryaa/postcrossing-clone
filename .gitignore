@@ -48,6 +48,7 @@ Icon
 .Trashes
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
+TODO.md
 
 # Directories potentially created on remote AFP share
 .AppleDB
@@ -105,6 +106,9 @@ gradle-app.setting
 ### Gradle Patch ###
 # Java heap dump
 *.hprof
+
+### Claude Code ###
+.claude/
 
 ### Spring Boot ###
 # Spring Boot application properties (secrets)
