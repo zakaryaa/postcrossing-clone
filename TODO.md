@@ -1,823 +1,283 @@
-# Postcrossing Clone - Complete Implementation Roadmap
+# Postcrossing Clone - Implementation Roadmap
 **Tech Stack:** Java 21, Spring Boot 3.x, Gradle (Groovy), Microservices, PostgreSQL, RabbitMQ, Docker
 **Target:** Mac M2, VS Code IDE, Monorepo Multi-Module Structure
 
 ---
 
-## Phase 1: Prerequisites & Environment Setup
+## Phase 1: Prerequisites & Environment Setup ✅ COMPLETE
 
-### 1.1 Verify Java Installation
-- [x] **INSTALLED** - Java 21.0.2 LTS (Temurin) via SDKMAN
-- [x] Verified: `java -version` shows OpenJDK 21.0.2 ✓
-- [x] Verified: `javac -version` shows javac 21.0.2 ✓
-- [x] Verified: `JAVA_HOME` = `/Users/teternity/.sdkman/candidates/java/current` ✓
-- [x] SDKMAN configured in `~/.zshrc` ✓
+### 1.1 Verify Java Installation ✅
+- [x] Java 21.0.2 LTS (Temurin) installed via SDKMAN
+- [x] Verified: `java -version` and `javac -version`
+- [x] `JAVA_HOME` configured
+- [x] SDKMAN configured in `~/.zshrc`
 
-### 1.2 Install Docker Desktop for Mac (Apple Silicon)
-- [x] Docker Desktop installed (version 28.3.0)
-- [ ] **START DOCKER** - Docker daemon is not currently running
-  - Open Docker Desktop application from Applications folder
-  - Wait for Docker icon in menu bar to show "Docker Desktop is running"
-- [x] Verify: `docker --version` ✓ (28.3.0)
-- [ ] Verify: `docker ps` works (after starting Docker)
-- [ ] Allocate resources in Docker Desktop settings:
-  - Memory: 8GB minimum (12GB recommended)
-  - CPUs: 4 minimum (6 recommended)
+### 1.2 Install Docker Desktop ✅
+- [x] Docker Desktop 28.3.0 installed
+- [x] Docker daemon running
+- [x] Verified: `docker --version` and `docker ps`
+- [ ] Allocate resources (8GB RAM, 4+ CPUs recommended)
 
-### 1.3 Configure VS Code
-- [ ] Install VS Code extensions (not all installed yet):
-  - [ ] `Extension Pack for Java` (Microsoft)
-  - [ ] `Spring Boot Extension Pack` (VMware)
-  - [ ] `Gradle for Java` (Microsoft)
-  - [ ] `Docker` (Microsoft)
-  - [ ] `Remote - Containers` (Microsoft)
-  - **Note:** Using Postman for API testing (no VS Code extension needed)
-- [ ] Configure VS Code Java settings (after Java 21 is installed):
-  - Open Command Palette (Cmd+Shift+P)
-  - Type "Java: Configure Java Runtime"
-  - Set Java 21 as default
+### 1.3 Configure VS Code ✅
+- [x] Extensions installed:
+  - Extension Pack for Java (Microsoft)
+  - Spring Boot Extension Pack (VMware)
+  - Gradle for Java (Microsoft)
+  - Docker (Microsoft)
+  - Remote - Containers (Microsoft)
+- [ ] Configure Java Runtime (Cmd+Shift+P → "Java: Configure Java Runtime")
+- **Note:** Using Postman for API testing
 
-### 1.4 Initialize Git Repository
-- [x] Git repository initialized
-- [x] On branch: `main`
-- [x] `.gitignore` file created (untracked)
-- [x] `TODO.md` file created (untracked)
-- [ ] **NEXT STEP:** Make initial commit
-  ```bash
-  git add .gitignore TODO.md
-  git commit -m "Initial project setup with TODO roadmap"
-  ```
-- [ ] Verify: `git log --oneline` shows commit
+### 1.4 Initialize Git Repository ✅
+- [x] Repository initialized on `main` branch
+- [x] `.gitignore` created
+- [x] Initial commit: `416770a Initial setup`
 
 ---
 
-## Phase 2: Project Structure & Monorepo Setup
+## Phase 2: Project Structure & Monorepo Setup ✅ COMPLETE
 
-### 2.1 Create Root Project Directory Structure
-```
-postcrossing-clone/
-├── build.gradle                  # Root build configuration
-├── settings.gradle               # Module definitions
-├── gradle.properties             # Shared properties
-├── gradlew                       # Gradle wrapper script (Unix)
-├── gradlew.bat                   # Gradle wrapper script (Windows)
-├── gradle/                       # Gradle wrapper JAR
-├── config-server/               # Configuration service
-├── eureka-server/               # Service discovery
-├── api-gateway/                 # API Gateway
-├── auth-service/                # Authentication & Authorization
-├── user-service/                # User management
-├── common/                      # Shared libraries (DTOs, utilities)
-├── docker-compose.yml           # Local development orchestration
-└── README.md
-```
+### 2.1 Create Root Directory Structure ✅
+- [x] Created module directories: config-server, eureka-server, api-gateway, auth-service, user-service, common
 
-### 2.2 Create Root Gradle Files
-- [ ] Create `settings.gradle`:
-```groovy
-rootProject.name = 'postcrossing-clone'
+### 2.2 Create Root Gradle Files ✅
+- [x] `settings.gradle` - defines all 6 modules
+- [x] `build.gradle` - Spring Boot 3.2.2, Spring Cloud 2023.0.0, Java 21
+- [x] `gradle.properties` - JVM args, caching, parallel builds
 
-include 'config-server'
-include 'eureka-server'
-include 'api-gateway'
-include 'auth-service'
-include 'user-service'
-include 'common'
-```
+### 2.3 Initialize Gradle Wrapper ✅
+- [x] Gradle 8.5 wrapper installed
+- [x] Verified with `./gradlew --version`
 
-- [ ] Create root `build.gradle`:
-```groovy
-plugins {
-    id 'java'
-    id 'org.springframework.boot' version '3.2.2' apply false
-    id 'io.spring.dependency-management' version '1.1.4' apply false
-}
-
-ext {
-    springBootVersion = '3.2.2'
-    springCloudVersion = '2023.0.0'
-    javaVersion = '21'
-}
-
-subprojects {
-    apply plugin: 'java'
-    apply plugin: 'org.springframework.boot'
-    apply plugin: 'io.spring.dependency-management'
-
-    group = 'com.postcrossing'
-    version = '1.0.0-SNAPSHOT'
-
-    java {
-        sourceCompatibility = javaVersion
-        targetCompatibility = javaVersion
-    }
-
-    repositories {
-        mavenCentral()
-    }
-
-    dependencyManagement {
-        imports {
-            mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-        }
-    }
-
-    dependencies {
-        implementation 'org.springframework.boot:spring-boot-starter'
-        testImplementation 'org.springframework.boot:spring-boot-starter-test'
-        compileOnly 'org.projectlombok:lombok'
-        annotationProcessor 'org.projectlombok:lombok'
-    }
-
-    tasks.named('test') {
-        useJUnitPlatform()
-    }
-}
-```
-
-- [ ] Create `gradle.properties`:
-```properties
-org.gradle.jvmargs=-Xmx2048m
-org.gradle.caching=true
-org.gradle.parallel=true
-```
-
-### 2.3 Initialize Gradle Wrapper
-- [ ] Run: `gradle wrapper --gradle-version=8.5`
-- [ ] Verify: `./gradlew --version`
-
-### 2.4 Create Common Module
-- [ ] Create `common/build.gradle`:
-```groovy
-dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-}
-
-bootJar {
-    enabled = false
-}
-
-jar {
-    enabled = true
-}
-```
-
-- [ ] Create common DTOs and utilities:
-  - `common/src/main/java/com/postcrossing/common/dto/ErrorResponse.java`
-  - `common/src/main/java/com/postcrossing/common/dto/ApiResponse.java`
-  - `common/src/main/java/com/postcrossing/common/exception/GlobalExceptionHandler.java`
+### 2.4 Create Common Module ✅
+- [x] `common/build.gradle` - Spring Web, Validation dependencies
+- [x] Configured as library (bootJar disabled, jar enabled)
+- [x] Created DTOs: `ErrorResponse`, `ApiResponse`
+- [x] Created `GlobalExceptionHandler` for centralized error handling
+- [x] Build successful
 
 ---
 
-## Phase 3: Infrastructure Services
+## Phase 3: Infrastructure Services ✅ COMPLETE
 
-### 3.1 Config Server
-- [ ] Create `config-server/build.gradle`:
-```groovy
-dependencies {
-    implementation 'org.springframework.cloud:spring-cloud-config-server'
-}
-```
+### 3.1 Config Server ✅ (Port 8888)
+- [x] `config-server/build.gradle` - Spring Cloud Config Server dependency
+- [x] `ConfigServerApplication.java` with `@EnableConfigServer`
+- [x] `application.yml` - points to Git-backed config repo
+- [x] Created `~/config-repo` with service configurations:
+  - eureka-server.yml
+  - api-gateway.yml
+  - auth-service.yml
+  - user-service.yml
+- [x] Build successful (2m 53s)
 
-- [ ] Create `config-server/src/main/java/com/postcrossing/config/ConfigServerApplication.java`:
-  - Add `@SpringBootApplication`
-  - Add `@EnableConfigServer`
+### 3.2 Eureka Server ✅ (Port 8761)
+- [x] `eureka-server/build.gradle` - Netflix Eureka Server + Config Client
+- [x] `EurekaServerApplication.java` with `@EnableEurekaServer`
+- [x] `application.yml` - connects to Config Server
+- [x] Build successful
 
-- [ ] Create `config-server/src/main/resources/application.yml`:
-```yaml
-server:
-  port: 8888
-
-spring:
-  application:
-    name: config-server
-  cloud:
-    config:
-      server:
-        git:
-          uri: file://${user.home}/config-repo
-          default-label: main
-```
-
-- [ ] Create local config repository:
-  - Create directory: `mkdir ~/config-repo`
-  - Initialize git: `cd ~/config-repo && git init`
-  - Create config files for each service (eureka-server.yml, api-gateway.yml, etc.)
-  - Commit: `git add . && git commit -m "Initial configs"`
-
-### 3.2 Eureka Server (Service Discovery)
-- [ ] Create `eureka-server/build.gradle`:
-```groovy
-dependencies {
-    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-server'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config'
-}
-```
-
-- [ ] Create `eureka-server/src/main/java/com/postcrossing/eureka/EurekaServerApplication.java`:
-  - Add `@SpringBootApplication`
-  - Add `@EnableEurekaServer`
-
-- [ ] Create `eureka-server/src/main/resources/application.yml`:
-```yaml
-server:
-  port: 8761
-
-spring:
-  application:
-    name: eureka-server
-  cloud:
-    config:
-      uri: http://localhost:8888
-      fail-fast: true
-
-eureka:
-  client:
-    register-with-eureka: false
-    fetch-registry: false
-  server:
-    enable-self-preservation: false
-```
-
-### 3.3 API Gateway
-- [ ] Create `api-gateway/build.gradle`:
-```groovy
-dependencies {
-    implementation 'org.springframework.cloud:spring-cloud-starter-gateway'
-    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config'
-    implementation 'org.springframework.boot:spring-boot-starter-data-redis-reactive'
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
-}
-```
-
-- [ ] Create `api-gateway/src/main/java/com/postcrossing/gateway/GatewayApplication.java`:
-  - Add `@SpringBootApplication`
-
-- [ ] Create `api-gateway/src/main/resources/application.yml`:
-```yaml
-server:
-  port: 8080
-
-spring:
-  application:
-    name: api-gateway
-  cloud:
-    config:
-      uri: http://localhost:8888
-      fail-fast: true
-    gateway:
-      routes:
-        - id: auth-service
-          uri: lb://auth-service
-          predicates:
-            - Path=/api/auth/**
-          filters:
-            - StripPrefix=1
-
-        - id: user-service
-          uri: lb://user-service
-          predicates:
-            - Path=/api/users/**
-          filters:
-            - StripPrefix=1
-
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka/
-```
-
-- [ ] Implement JWT authentication filter:
-  - Create `api-gateway/src/main/java/com/postcrossing/gateway/filter/JwtAuthenticationFilter.java`
-  - Validate JWT tokens for protected routes
-  - Extract user info and roles from token
-  - Add to request headers for downstream services
-
-- [ ] Configure CORS:
-  - Create `api-gateway/src/main/java/com/postcrossing/gateway/config/CorsConfig.java`
-  - Allow localhost origins for development
+### 3.3 API Gateway ✅ (Port 8080)
+- [x] `api-gateway/build.gradle` - Spring Cloud Gateway, Eureka Client, JWT dependencies
+- [x] `GatewayApplication.java`
+- [x] `application.yml` - connects to Config Server
+- [x] Routes configured in config repo:
+  - `/api/auth/**` → auth-service
+  - `/api/users/**` → user-service
+- [x] `CorsConfig.java` - CORS for localhost:3000, localhost:4200
+- [x] JWT authentication filter (`JwtAuthenticationFilter.java` - GlobalFilter)
+- [x] Build successful
 
 ---
 
-## Phase 4: Auth Service (Security & Identity)
+## Phase 4: Auth Service (Security & Identity) ✅ COMPLETE
 
-### 4.1 Create Auth Service Structure
-- [ ] Create `auth-service/build.gradle`:
-```groovy
-dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config'
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
-    runtimeOnly 'org.postgresql:postgresql'
-}
-```
+### 4.1 Create Auth Service Structure (Port 8081) ✅
+- [x] Create `auth-service/build.gradle` with dependencies:
+  - Spring Web, Security, Data JPA, Validation
+  - Eureka Client, Config Client
+  - JWT (jjwt-api, jjwt-impl, jjwt-jackson)
+  - PostgreSQL driver
+- [x] Create `application.yml` - connects to Config Server
+- [x] Config in `~/config-repo/auth-service.yml`:
+  - PostgreSQL connection (localhost:5432/auth_db)
+  - JPA/Hibernate settings
+  - JWT secret and expiration (24 hours)
 
-- [ ] Create `auth-service/src/main/resources/application.yml`:
-```yaml
-server:
-  port: 8081
+### 4.2 Implement Security Domain Models ✅
+- [x] User entity (id, username, email, password, roles, enabled, createdAt)
+- [x] Role enum (ROLE_USER, ROLE_ADMIN)
+- [x] UserRepository interface
 
-spring:
-  application:
-    name: auth-service
-  datasource:
-    url: jdbc:postgresql://localhost:5432/auth_db
-    username: postgres
-    password: postgres
-    driver-class-name: org.postgresql.Driver
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-  cloud:
-    config:
-      uri: http://localhost:8888
-      fail-fast: false
+### 4.3 Implement JWT Utilities ✅
+- [x] JwtUtil class (generateToken, validateToken, extractUsername, extractRoles)
 
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka/
+### 4.4 Implement Authentication Logic ✅
+- [x] DTOs: RegisterRequest, LoginRequest, AuthResponse, ValidateTokenRequest, ValidateTokenResponse
+- [x] CustomUserDetailsService implementation
+- [x] AuthService (register, login, validateToken)
+- [x] AuthController with endpoints:
+  - POST /auth/register
+  - POST /auth/login
+  - POST /auth/validate (for gateway)
+  - GET /auth/health
 
-jwt:
-  secret: ${JWT_SECRET:your-256-bit-secret-key-change-this-in-production}
-  expiration: 86400000  # 24 hours in milliseconds
-```
-
-### 4.2 Implement Security Domain Models
-- [ ] Create User entity:
-  - `auth-service/src/main/java/com/postcrossing/auth/entity/User.java`
-  - Fields: id, username, email, password (bcrypt), roles, enabled, createdAt
-
-- [ ] Create Role entity/enum:
-  - `auth-service/src/main/java/com/postcrossing/auth/entity/Role.java`
-  - Values: ROLE_USER, ROLE_ADMIN
-
-- [ ] Create repositories:
-  - `auth-service/src/main/java/com/postcrossing/auth/repository/UserRepository.java`
-
-### 4.3 Implement JWT Utilities
-- [ ] Create JWT utility class:
-  - `auth-service/src/main/java/com/postcrossing/auth/security/JwtUtil.java`
-  - Methods: generateToken(), validateToken(), extractUsername(), extractRoles()
-
-### 4.4 Implement Authentication Logic
-- [ ] Create DTOs:
-  - `auth-service/src/main/java/com/postcrossing/auth/dto/RegisterRequest.java`
-  - `auth-service/src/main/java/com/postcrossing/auth/dto/LoginRequest.java`
-  - `auth-service/src/main/java/com/postcrossing/auth/dto/AuthResponse.java`
-
-- [ ] Create UserDetailsService implementation:
-  - `auth-service/src/main/java/com/postcrossing/auth/security/CustomUserDetailsService.java`
-
-- [ ] Create AuthService:
-  - `auth-service/src/main/java/com/postcrossing/auth/service/AuthService.java`
-  - Methods: register(), login(), validateToken()
-
-- [ ] Create AuthController:
-  - `auth-service/src/main/java/com/postcrossing/auth/controller/AuthController.java`
-  - Endpoints:
-    - POST /auth/register
-    - POST /auth/login
-    - POST /auth/validate (for gateway to validate tokens)
-
-### 4.5 Configure Spring Security
-- [ ] Create SecurityConfig:
-  - `auth-service/src/main/java/com/postcrossing/auth/config/SecurityConfig.java`
-  - Configure BCryptPasswordEncoder
-  - Configure AuthenticationManager
-  - Permit /auth/register and /auth/login endpoints
-  - Secure other endpoints
+### 4.5 Configure Spring Security ✅
+- [x] SecurityConfig class
+- [x] BCryptPasswordEncoder bean
+- [x] AuthenticationManager configuration
+- [x] Permit /auth/register and /auth/login
+- [x] Secure all other endpoints
+- [x] Build successful (72MB JAR generated)
 
 ---
 
-## Phase 5: User Service
+## Phase 5: User Service ✅ COMPLETE
 
-### 5.1 Create User Service Structure
-- [ ] Create `user-service/build.gradle`:
-```groovy
-dependencies {
-    implementation project(':common')
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config'
-    implementation 'org.springframework.boot:spring-boot-starter-amqp'
-    runtimeOnly 'org.postgresql:postgresql'
-}
-```
+### 5.1 Create User Service Structure (Port 8082) ✅
+- [x] Create `user-service/build.gradle` with dependencies:
+  - Common module (project dependency)
+  - Spring Web, Data JPA, Validation, AMQP
+  - Eureka Client, Config Client
+  - PostgreSQL driver
+- [x] Create `application.yml` - connects to Config Server
+- [x] Config in `~/config-repo/user-service.yml`:
+  - PostgreSQL connection (localhost:5433/user_db)
+  - RabbitMQ connection
+  - JPA/Hibernate settings
 
-- [ ] Create `user-service/src/main/resources/application.yml`:
-```yaml
-server:
-  port: 8082
+### 5.2 Implement User Domain Models ✅
+- [x] UserProfile entity (id, userId, firstName, lastName, country, city, address, postalCode, bio, memberSince, totalSent, totalReceived, profileImageUrl)
+- [x] UserProfileRepository interface with findByUserId, existsByUserId, deleteByUserId
 
-spring:
-  application:
-    name: user-service
-  datasource:
-    url: jdbc:postgresql://localhost:5432/user_db
-    username: postgres
-    password: postgres
-    driver-class-name: org.postgresql.Driver
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-  cloud:
-    config:
-      uri: http://localhost:8888
-      fail-fast: false
+### 5.3 Implement User Service Logic ✅
+- [x] DTOs: UserProfileRequest, UserProfileResponse
+- [x] UserProfileService (createProfile, updateProfile, getProfileByUserId, getAllProfiles, deleteProfile)
+- [x] UserProfileController with endpoints:
+  - POST /users/profile
+  - GET /users/profile/{userId}
+  - PUT /users/profile/{userId}
+  - DELETE /users/profile/{userId}
+  - GET /users (admin only)
+  - GET /users/health
 
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka/
-```
-
-### 5.2 Implement User Domain Models
-- [ ] Create UserProfile entity:
-  - `user-service/src/main/java/com/postcrossing/user/entity/UserProfile.java`
-  - Fields: id, userId (from auth service), firstName, lastName, country, city, address, postalCode, bio, memberSince, totalSent, totalReceived, profileImageUrl
-
-- [ ] Create Address entity (embedded or separate):
-  - If separate: `user-service/src/main/java/com/postcrossing/user/entity/Address.java`
-  - Fields: street, city, state, postalCode, country
-
-- [ ] Create repository:
-  - `user-service/src/main/java/com/postcrossing/user/repository/UserProfileRepository.java`
-
-### 5.3 Implement User Service Logic
-- [ ] Create DTOs:
-  - `user-service/src/main/java/com/postcrossing/user/dto/UserProfileRequest.java`
-  - `user-service/src/main/java/com/postcrossing/user/dto/UserProfileResponse.java`
-
-- [ ] Create UserService:
-  - `user-service/src/main/java/com/postcrossing/user/service/UserService.java`
-  - Methods: createProfile(), updateProfile(), getProfile(), getAllUsers(), deleteProfile()
-
-- [ ] Create UserController:
-  - `user-service/src/main/java/com/postcrossing/user/controller/UserController.java`
-  - Endpoints:
-    - POST /users/profile
-    - GET /users/profile/{userId}
-    - PUT /users/profile/{userId}
-    - DELETE /users/profile/{userId}
-    - GET /users (admin only)
-
-### 5.4 Implement Role-Based Authorization
-- [ ] Create AuthorizationFilter:
-  - `user-service/src/main/java/com/postcrossing/user/security/AuthorizationFilter.java`
-  - Read user ID and roles from headers (set by gateway)
-  - Check if user can only access their own profile
-  - Check if admin role for admin endpoints
+### 5.4 Implement Role-Based Authorization ✅
+- [x] AuthorizationHeaderFilter to log user ID and roles from headers
+- [x] Controller-level authorization: users can only access their own profile
+- [x] Admin role check for admin endpoints (GET /users)
+- [x] Build successful (70MB JAR generated)
 
 ---
 
-## Phase 6: Docker Compose for Local Development
+## Phase 6: Docker Compose for Local Development ✅ COMPLETE
 
-### 6.1 Create docker-compose.yml
-- [ ] Create `docker-compose.yml` in root:
-```yaml
-version: '3.8'
+### 6.1 Create docker-compose.yml ✅
+- [x] PostgreSQL for Auth Service (port 5432) - postgres:16-alpine
+- [x] PostgreSQL for User Service (port 5433) - postgres:16-alpine
+- [x] RabbitMQ with management UI (ports 5672, 15672) - rabbitmq:3.13-management-alpine
+- [x] Configure volumes (auth-db-data, user-db-data, rabbitmq-data)
+- [x] Configure network (postcrossing-network)
+- [x] Health checks for all services
+- [x] Create `.env` file for secrets (JWT_SECRET, POSTGRES_PASSWORD, RABBITMQ credentials)
 
-services:
-  # PostgreSQL for Auth Service
-  auth-db:
-    image: postgres:16-alpine
-    container_name: auth-db
-    environment:
-      POSTGRES_DB: auth_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - auth-db-data:/var/lib/postgresql/data
-    networks:
-      - postcrossing-network
-
-  # PostgreSQL for User Service
-  user-db:
-    image: postgres:16-alpine
-    container_name: user-db
-    environment:
-      POSTGRES_DB: user_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5433:5432"
-    volumes:
-      - user-db-data:/var/lib/postgresql/data
-    networks:
-      - postcrossing-network
-
-  # RabbitMQ Message Broker
-  rabbitmq:
-    image: rabbitmq:3.13-management-alpine
-    container_name: rabbitmq
-    environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-    ports:
-      - "5672:5672"   # AMQP port
-      - "15672:15672" # Management UI
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    networks:
-      - postcrossing-network
-
-volumes:
-  auth-db-data:
-  user-db-data:
-  rabbitmq-data:
-
-networks:
-  postcrossing-network:
-    driver: bridge
-```
-
-- [ ] Create `.env` file (add to .gitignore):
-```env
-JWT_SECRET=your-super-secret-key-minimum-256-bits-change-in-production
-POSTGRES_PASSWORD=postgres
-```
-
-### 6.2 Update application.yml files
-- [ ] Update auth-service database URL to use environment variables
-- [ ] Update user-service database URL to connect to port 5433
+### 6.2 Update Application Configs ✅
+- [x] Use environment variables for database passwords in auth-service.yml
+- [x] Use environment variables for database passwords in user-service.yml
+- [x] Use environment variables for RabbitMQ credentials in user-service.yml
+- [x] Verified user-service connects to port 5433
 
 ---
 
 ## Phase 7: Testing Setup
 
 ### 7.1 Configure Test Dependencies
-- [ ] Add to root build.gradle (subprojects):
-```groovy
-testImplementation 'org.springframework.boot:spring-boot-starter-test'
-testImplementation 'org.springframework.security:spring-security-test'
-testImplementation 'org.testcontainers:testcontainers:1.19.3'
-testImplementation 'org.testcontainers:postgresql:1.19.3'
-testImplementation 'org.testcontainers:junit-jupiter:1.19.3'
-```
+- [ ] Add to root build.gradle: Spring Boot Test, Security Test, Testcontainers (core, postgresql, junit-jupiter)
 
-### 7.2 Create Test Classes (for each service)
-- [ ] Auth Service tests:
-  - Unit tests: AuthServiceTest.java
-  - Integration tests: AuthControllerIntegrationTest.java (with Testcontainers)
-
-- [ ] User Service tests:
-  - Unit tests: UserServiceTest.java
-  - Integration tests: UserControllerIntegrationTest.java
+### 7.2 Create Test Classes
+- [ ] Auth Service: Unit tests (AuthServiceTest), Integration tests (AuthControllerIntegrationTest)
+- [ ] User Service: Unit tests (UserServiceTest), Integration tests (UserControllerIntegrationTest)
 
 ### 7.3 Create Test Configuration
-- [ ] Create test application.yml files with H2 or Testcontainers config
+- [ ] Test application.yml with H2 or Testcontainers config
 
 ---
 
-## Phase 8: Build & Run Locally
+## Phase 8: Build & Run Locally ✅ COMPLETE
 
-### 8.1 Build All Services
-- [ ] Clean build: `./gradlew clean`
-- [ ] Build all: `./gradlew build`
-- [ ] Verify: Check build/libs/ in each service directory
+### 8.1 Build All Services ✅
+- [x] `./gradlew clean build` - BUILD SUCCESSFUL (all 6 modules)
+- [x] Verify JARs in build/libs/ directories (config-server 38MB, eureka-server 52MB, api-gateway 52MB, auth-service 72MB, user-service 70MB)
 
-### 8.2 Start Infrastructure
-- [ ] Start Docker containers:
-  ```bash
-  docker-compose up -d
-  ```
-- [ ] Verify:
-  - PostgreSQL (auth-db): `docker exec -it auth-db psql -U postgres -d auth_db`
-  - PostgreSQL (user-db): `docker exec -it user-db psql -U postgres -d user_db`
-  - RabbitMQ Management UI: http://localhost:15672 (guest/guest)
+### 8.2 Start Infrastructure ✅
+- [x] `docker-compose up -d` - All containers healthy
+- [x] Verify PostgreSQL databases are accessible (auth-db:5432, user-db:5433)
+- [x] Verify RabbitMQ management UI: http://localhost:15672
+- [x] **Fix:** Stopped local PostgreSQL@15 (port conflict with Docker on port 5432)
 
-### 8.3 Start Microservices (in order)
-- [ ] Start Config Server:
-  ```bash
-  ./gradlew :config-server:bootRun
-  ```
-  - Verify: http://localhost:8888/actuator/health
+### 8.3 Start Microservices (in order) ✅
+- [x] Config Server: `java -jar config-server.jar` → http://localhost:8888 ✅
+- [x] Eureka Server: `java -jar eureka-server.jar` → http://localhost:8761 ✅
+- [x] Auth Service: `java -jar auth-service.jar` → Registered in Eureka ✅
+- [x] User Service: `java -jar user-service.jar` → Registered in Eureka ✅
+- [x] API Gateway: `java -jar api-gateway.jar` → http://localhost:8080 ✅
+- [x] All 3 business services registered in Eureka (API-GATEWAY, AUTH-SERVICE, USER-SERVICE)
+- [x] **Fix:** Updated eureka-server & api-gateway application.yml to use `spring.config.import` (Spring Cloud 2023.x format)
+- [x] **Fix:** Aligned JWT secret defaults across auth-service and api-gateway configs
+- [x] **Fix:** Removed unused Redis dependency from api-gateway
+- [x] **Added:** `JwtAuthenticationFilter.java` in api-gateway (extracts JWT claims, forwards X-User-Id/X-User-Roles headers)
 
-- [ ] Start Eureka Server:
-  ```bash
-  ./gradlew :eureka-server:bootRun
-  ```
-  - Verify: http://localhost:8761
-
-- [ ] Start Auth Service:
-  ```bash
-  ./gradlew :auth-service:bootRun
-  ```
-  - Check Eureka dashboard for registration
-
-- [ ] Start User Service:
-  ```bash
-  ./gradlew :user-service:bootRun
-  ```
-  - Check Eureka dashboard for registration
-
-- [ ] Start API Gateway:
-  ```bash
-  ./gradlew :api-gateway:bootRun
-  ```
-  - Verify: http://localhost:8080/actuator/health
-
-### 8.4 Test the API
-- [ ] Test Auth endpoints:
-  ```bash
-  # Register a new user
-  curl -X POST http://localhost:8080/api/auth/register \
-    -H "Content-Type: application/json" \
-    -d '{
-      "username": "testuser",
-      "email": "test@example.com",
-      "password": "Test@1234"
-    }'
-
-  # Login
-  curl -X POST http://localhost:8080/api/auth/login \
-    -H "Content-Type: application/json" \
-    -d '{
-      "username": "testuser",
-      "password": "Test@1234"
-    }'
-  ```
-
-- [ ] Test User endpoints (with JWT token):
-  ```bash
-  # Create user profile
-  curl -X POST http://localhost:8080/api/users/profile \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer <YOUR_JWT_TOKEN>" \
-    -d '{
-      "firstName": "John",
-      "lastName": "Doe",
-      "country": "USA",
-      "city": "New York",
-      "postalCode": "10001"
-    }'
-
-  # Get user profile
-  curl -X GET http://localhost:8080/api/users/profile/1 \
-    -H "Authorization: Bearer <YOUR_JWT_TOKEN>"
-  ```
+### 8.4 Test the API with curl ✅
+- [x] Registration: POST /api/auth/register → Returns JWT token + user info
+- [x] Login: POST /api/auth/login → Returns JWT token
+- [x] Create profile: POST /api/users/profile (with JWT) → 201 Created
+- [x] Get profile: GET /api/users/profile/{userId} (with JWT) → 200 OK
+- [x] Update profile: PUT /api/users/profile/{userId} (with JWT) → 200 OK
+- [x] Unauthorized access: No token → 401 Unauthorized
+- [x] Duplicate registration: → "Username already exists"
+- [x] Wrong password: → "Invalid username or password"
+- [ ] Test the API with Postman (manual)
 
 ---
 
-## Phase 9: Development Workflow
+## Phase 9: Development Workflow ✅ COMPLETE
 
-### 9.1 Create Helper Scripts
-- [ ] Create `scripts/start-all.sh`:
-```bash
-#!/bin/bash
-echo "Starting infrastructure..."
-docker-compose up -d
+### 9.1 Create Helper Scripts ✅
+- [x] `scripts/start-all.sh` - Start infrastructure and all services (with `--skip-build`, `--skip-docker` flags)
+- [x] `scripts/stop-all.sh` - Stop all services and Docker containers (with `--keep-docker` flag)
+- [x] Make scripts executable: `chmod +x scripts/*.sh`
+- [x] Scripts use PID files for reliable process management
+- [x] Color-coded output with port readiness checks
 
-echo "Waiting for databases to be ready..."
-sleep 10
-
-echo "Starting Config Server..."
-./gradlew :config-server:bootRun &
-
-sleep 15
-
-echo "Starting Eureka Server..."
-./gradlew :eureka-server:bootRun &
-
-sleep 15
-
-echo "Starting Auth Service..."
-./gradlew :auth-service:bootRun &
-
-sleep 10
-
-echo "Starting User Service..."
-./gradlew :user-service:bootRun &
-
-sleep 10
-
-echo "Starting API Gateway..."
-./gradlew :api-gateway:bootRun &
-
-echo "All services started!"
-```
-
-- [ ] Make executable: `chmod +x scripts/start-all.sh`
-
-- [ ] Create `scripts/stop-all.sh`:
-```bash
-#!/bin/bash
-echo "Stopping all Spring Boot services..."
-pkill -f "gradle.*bootRun"
-
-echo "Stopping Docker containers..."
-docker-compose down
-
-echo "All services stopped!"
-```
-
-- [ ] Make executable: `chmod +x scripts/stop-all.sh`
-
-### 9.2 VS Code Launch Configurations
-- [ ] Create `.vscode/launch.json`:
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "type": "java",
-      "name": "Config Server",
-      "request": "launch",
-      "mainClass": "com.postcrossing.config.ConfigServerApplication",
-      "projectName": "config-server"
-    },
-    {
-      "type": "java",
-      "name": "Eureka Server",
-      "request": "launch",
-      "mainClass": "com.postcrossing.eureka.EurekaServerApplication",
-      "projectName": "eureka-server"
-    },
-    {
-      "type": "java",
-      "name": "Auth Service",
-      "request": "launch",
-      "mainClass": "com.postcrossing.auth.AuthServiceApplication",
-      "projectName": "auth-service"
-    },
-    {
-      "type": "java",
-      "name": "User Service",
-      "request": "launch",
-      "mainClass": "com.postcrossing.user.UserServiceApplication",
-      "projectName": "user-service"
-    },
-    {
-      "type": "java",
-      "name": "API Gateway",
-      "request": "launch",
-      "mainClass": "com.postcrossing.gateway.GatewayApplication",
-      "projectName": "api-gateway"
-    }
-  ],
-  "compounds": [
-    {
-      "name": "All Services",
-      "configurations": [
-        "Config Server",
-        "Eureka Server",
-        "Auth Service",
-        "User Service",
-        "API Gateway"
-      ]
-    }
-  ]
-}
-```
+### 9.2 VS Code Launch Configurations ✅
+- [x] Create `.vscode/launch.json` with configurations for all 5 services
+- [x] Create compound configuration "All Services" to launch all together
+- [x] Each config uses `envFile` for `.env` variable injection
 
 ---
 
-## Phase 10: Documentation & Next Steps
+## Phase 10: Documentation & Next Steps ✅ COMPLETE
 
-### 10.1 Create README.md
-- [ ] Document project overview
-- [ ] Document architecture diagram
-- [ ] Document API endpoints
-- [ ] Document how to run locally
-- [ ] Document environment variables
+### 10.1 Create README.md ✅
+- [x] Project overview and architecture (completed in Phase 8)
+- [x] API endpoints documentation
+- [x] Local development setup instructions
+- [x] Environment variables reference
+- [x] Updated with Phase 9/10 content (scripts, Swagger, Actuator)
 
-### 10.2 Create API Documentation
-- [ ] Add Springdoc OpenAPI dependency
-- [ ] Configure Swagger UI
-- [ ] Access at: http://localhost:8080/swagger-ui.html
+### 10.2 Create API Documentation ✅
+- [x] Added `springdoc-openapi-starter-webmvc-ui:2.3.0` to auth-service and user-service
+- [x] Created `OpenApiConfig.java` with JWT Bearer security scheme in both services
+- [x] Permitted Swagger UI paths in Spring Security (`/v3/api-docs/**`, `/swagger-ui/**`)
+- [x] Auth Service Swagger UI: http://localhost:8081/swagger-ui.html
+- [x] User Service Swagger UI: http://localhost:8082/swagger-ui.html
 
-### 10.3 Setup Logging & Monitoring
-- [ ] Add Spring Boot Actuator to all services
-- [ ] Configure logging levels
-- [ ] Add health check endpoints
+### 10.3 Setup Logging & Monitoring ✅
+- [x] Added `spring-boot-starter-actuator` to auth-service, user-service, api-gateway
+- [x] Configured Actuator endpoints in config repo: health, info, metrics, env
+- [x] API Gateway also exposes `gateway` actuator endpoint for route inspection
+- [x] Configured logging levels per service (DEBUG for app packages, INFO for frameworks)
+- [x] Permitted `/actuator` paths through JWT filter in API Gateway
+- [x] BUILD SUCCESSFUL with all changes
 
 ---
 
@@ -829,29 +289,29 @@ echo "All services stopped!"
 - [ ] Integrate with User Service via OpenFeign
 - [ ] Implement event publishing to RabbitMQ
 
-### Phase 12: Statistics Service (Optional)
+### Phase 12: Statistics Service
 - [ ] Calculate travel distances and times
 - [ ] Aggregate user statistics
-- [ ] Listen to RabbitMQ events from Postcard Service
+- [ ] Listen to RabbitMQ events
 
 ### Phase 13: Advanced Features
-- [ ] Implement Resilience4j Circuit Breakers
-- [ ] Add distributed tracing (Spring Cloud Sleuth + Zipkin)
-- [ ] Add caching (Redis)
-- [ ] Implement rate limiting
+- [ ] Resilience4j Circuit Breakers
+- [ ] Distributed tracing (Spring Cloud Sleuth + Zipkin)
+- [ ] Redis caching
+- [ ] Rate limiting
 
 ### Phase 14: AWS Deployment
 - [ ] Create Dockerfiles for each service
 - [ ] Setup AWS ECR repositories
-- [ ] Deploy to AWS ECS/Fargate or EKS
+- [ ] Deploy to ECS/Fargate or EKS
 - [ ] Setup RDS for PostgreSQL
 - [ ] Setup Amazon MQ for RabbitMQ
 - [ ] Configure ALB and Route53
 
 ### Phase 15: CI/CD Pipeline
-- [ ] Create GitHub Actions workflows
+- [ ] GitHub Actions workflows
 - [ ] Automated testing on PR
-- [ ] Automated deployment to AWS on merge to main
+- [ ] Automated deployment on merge
 
 ---
 
@@ -868,58 +328,41 @@ echo "All services stopped!"
 - RabbitMQ: 5672
 - RabbitMQ Management: 15672
 
-### Useful Commands
-```bash
-# Build all services
-./gradlew build
-
-# Run specific service
-./gradlew :service-name:bootRun
-
-# Run tests
-./gradlew test
-
-# Check dependencies
-./gradlew dependencies
-
-# Start Docker
-docker-compose up -d
-
-# Stop Docker
-docker-compose down
-
-# View logs
-docker-compose logs -f service-name
-
-# Clean build
-./gradlew clean build
-```
+### Key Commands
+- Build all: `./gradlew build`
+- Run service: `./gradlew :service-name:bootRun`
+- Run tests: `./gradlew test`
+- Start Docker: `docker-compose up -d`
+- Stop Docker: `docker-compose down`
+- View logs: `docker-compose logs -f service-name`
 
 ### Default Credentials
 - PostgreSQL: postgres / postgres
 - RabbitMQ: guest / guest
-- JWT Secret: (set in .env file)
 
 ---
 
 ## Troubleshooting
 
 ### Common Issues
-1. **Port already in use**: Check and kill process using `lsof -i :PORT`
-2. **Database connection refused**: Ensure Docker is running and databases are up
-3. **Eureka registration failed**: Check Config Server is running first
-4. **JWT validation failed**: Ensure JWT secret is consistent across services
-5. **OutOfMemory errors**: Increase Docker Desktop memory allocation
+1. **Port already in use**: `lsof -i :PORT` to find and kill process
+2. **Database connection refused**: Ensure Docker is running
+3. **Eureka registration failed**: Start Config Server first
+4. **JWT validation failed**: Check JWT secret consistency
+5. **OutOfMemory errors**: Increase Docker Desktop memory
 
-### Logs Location
-- Spring Boot logs: Console output or `logs/` directory
-- Docker logs: `docker-compose logs service-name`
+### Startup Order
+Always start in this order:
+1. Docker Compose (databases, RabbitMQ)
+2. Config Server
+3. Eureka Server
+4. Auth Service & User Service
+5. API Gateway
 
 ---
 
 ## Notes
-- Start services in order: Config → Eureka → Auth/User → Gateway
-- Always run Docker Compose before starting Spring Boot services
-- Use Postman or Thunder Client for API testing
-- Check Eureka dashboard to verify service registration
+- Use Postman for API testing
+- Check Eureka dashboard (http://localhost:8761) to verify service registration
 - JWT tokens expire after 24 hours (configurable)
+- All configs are centralized in `~/config-repo`

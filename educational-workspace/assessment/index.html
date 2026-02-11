@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Postcrossing Clone — Project Assessment</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header__icon">📋</div>
+      <h1 class="header__title">Project Assessment</h1>
+      <p class="header__subtitle">
+        Test your understanding of every technology and pattern used in the Postcrossing Clone microservices project.
+        Each module has 10 questions scored out of 100 points.
+      </p>
+    </header>
+
+    <div class="modules-grid" id="modulesGrid">
+      <!-- Populated by JS -->
+    </div>
+
+    <footer class="footer">
+      Postcrossing Clone — Educational Assessment
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var grid = document.getElementById('modulesGrid');
+
+      fetch('data/questions.json')
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          data.modules.forEach(function (mod) {
+            var totalPoints = mod.questions.reduce(function (sum, q) { return sum + q.weight; }, 0);
+            var card = document.createElement('a');
+            card.href = 'quiz.html?module=' + mod.id;
+            card.className = 'module-card fade-in';
+            card.style.textDecoration = 'none';
+            card.style.color = 'inherit';
+
+            card.innerHTML =
+              '<div class="module-card__icon">' + mod.icon + '</div>' +
+              '<div class="module-card__number">Module ' + mod.id + '</div>' +
+              '<div class="module-card__title">' + mod.title + '</div>' +
+              '<div class="module-card__desc">' + mod.description + '</div>' +
+              '<div class="module-card__meta">' +
+                '<span>' + mod.questions.length + ' questions</span>' +
+                '<span class="module-card__badge">' + totalPoints + ' pts</span>' +
+              '</div>';
+
+            grid.appendChild(card);
+          });
+        })
+        .catch(function (err) {
+          grid.innerHTML = '<p style="color:var(--danger);text-align:center;grid-column:1/-1;">Failed to load modules. Make sure you are serving this page via a web server (not file://).</p>';
+          console.error(err);
+        });
+    })();
+  </script>
+</body>
+</html>

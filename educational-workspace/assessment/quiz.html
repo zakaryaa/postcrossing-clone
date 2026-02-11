@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz — Assessment</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">&larr; All Modules</a>
+
+    <div class="quiz-header">
+      <h1 class="quiz-header__title" id="quizTitle">Loading...</h1>
+      <span class="quiz-header__progress-text" id="progressText"></span>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-bar__fill" id="progressFill"></div>
+    </div>
+
+    <div class="question-card fade-in" id="questionCard">
+      <div class="question-card__number">
+        <span id="questionNumber">Question 1</span>
+        <span class="question-card__weight" id="questionWeight"></span>
+      </div>
+      <p class="question-card__text" id="questionText"></p>
+      <ul class="options-list" id="optionsList"></ul>
+    </div>
+
+    <div class="quiz-nav">
+      <button class="btn btn--outline" id="prevBtn" disabled>&larr; Previous</button>
+      <button class="btn btn--primary" id="nextBtn">Next &rarr;</button>
+      <button class="btn btn--success btn--large" id="submitBtn" style="display:none">Submit Quiz</button>
+    </div>
+
+    <footer class="footer">
+      Tip: Use arrow keys to navigate, or press 1-4 to select an answer.
+    </footer>
+  </div>
+
+  <script src="js/quiz.js"></script>
+</body>
+</html>
