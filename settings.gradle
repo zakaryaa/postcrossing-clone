@@ -1,0 +1,8 @@
+rootProject.name = 'postcrossing-clone'
+
+include 'config-server'
+include 'eureka-server'
+include 'api-gateway'
+include 'auth-service'
+include 'user-service'
+include 'common'
